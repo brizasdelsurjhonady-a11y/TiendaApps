@@ -1,0 +1,94 @@
+@model List<Producto>
+@{ ViewData["Title"] = "Productos"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-box-seam me-2 text-success"></i>Productos</h4>
+  <a asp-action="Crear" class="btn btn-success">
+    <i class="bi bi-plus-circle me-1"></i>Nuevo producto
+  </a>
+</div>
+
+<!-- Buscador -->
+<form asp-action="Index" method="get" class="mb-3">
+  <div class="input-group" style="max-width:420px">
+    <input name="q" value="@ViewBag.Q" class="form-control"
+           placeholder="Buscar por nombre o categoría…" />
+    <button class="btn btn-outline-secondary" type="submit">
+      <i class="bi bi-search"></i>
+    </button>
+    @if (!string.IsNullOrWhiteSpace(ViewBag.Q as string))
+    {
+      <a asp-action="Index" class="btn btn-outline-danger" title="Limpiar">
+        <i class="bi bi-x-circle"></i>
+      </a>
+    }
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th style="width:55px">#</th>
+          <th>Categoría</th>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Activo</th>
+          <th style="width:130px" class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var p in Model)
+        {
+          <tr>
+            <td class="text-muted small">@p.Id</td>
+            <td><span class="badge bg-secondary">@p.CategoriaNombre</span></td>
+            <td class="fw-semibold">@p.Nombre</td>
+            <td>S/ @p.Precio.ToString("N2")</td>
+            <td>
+              @if (p.Stock < 5)
+              {
+                <span class="badge bg-danger">@p.Stock</span>
+              }
+              else
+              {
+                <span class="badge bg-success">@p.Stock</span>
+              }
+            </td>
+            <td>
+              <span class="badge rounded-pill @(p.Activo ? "bg-success" : "bg-secondary")">
+                @(p.Activo ? "Sí" : "No")
+              </span>
+            </td>
+            <td class="text-end">
+              <a asp-action="Editar" asp-route-id="@p.Id"
+                 class="btn btn-sm btn-outline-warning me-1" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form asp-action="Eliminar" asp-route-id="@p.Id" method="post" class="d-inline"
+                    onsubmit="return confirm('¿Eliminar «@p.Nombre»?')">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-sm btn-outline-danger" title="Eliminar">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        }
+        @if (!Model.Any())
+        {
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              @(string.IsNullOrWhiteSpace(ViewBag.Q as string)
+                  ? "No hay productos registrados."
+                  : $"No se encontraron resultados para «{ViewBag.Q}».")
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

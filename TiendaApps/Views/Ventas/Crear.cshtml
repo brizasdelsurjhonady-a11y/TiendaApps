@@ -1,0 +1,106 @@
+@model Venta
+@{ ViewData["Title"] = "Registrar venta"; }
+
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+
+    <div class="card border-0 shadow">
+      <div class="card-header bg-warning text-dark py-3">
+        <h5 class="mb-0"><i class="bi bi-cart-plus me-2"></i>Registrar venta</h5>
+      </div>
+      <div class="card-body p-4">
+
+        <form asp-action="Crear" method="post">
+          @Html.AntiForgeryToken()
+
+          <!-- Producto -->
+          <div class="mb-3">
+            <label asp-for="ProductoId" class="form-label fw-semibold"></label>
+            <select asp-for="ProductoId" asp-items="ViewBag.Productos"
+                    class="form-select" id="selProducto">
+              <option value="">— Seleccione un producto —</option>
+            </select>
+            <span asp-validation-for="ProductoId" class="text-danger small"></span>
+          </div>
+
+          <!-- Info dinámica del producto (se llena vía AJAX) -->
+          <div id="infoProducto" class="alert alert-secondary py-2 small d-none mb-3">
+            <i class="bi bi-info-circle me-1"></i>
+            Precio: <strong id="txtPrecio">—</strong>
+            &nbsp;|&nbsp;
+            Stock disponible: <strong id="txtStock">—</strong>
+          </div>
+
+          <!-- Cantidad -->
+          <div class="mb-3">
+            <label asp-for="Cantidad" class="form-label fw-semibold"></label>
+            <input asp-for="Cantidad" class="form-control" type="number"
+                   min="1" id="inpCantidad" />
+            <span asp-validation-for="Cantidad" class="text-danger small"></span>
+          </div>
+
+          <!-- Cliente -->
+          <div class="mb-3">
+            <label asp-for="Cliente" class="form-label fw-semibold"></label>
+            <input asp-for="Cliente" class="form-control"
+                   placeholder="Consumidor Final" />
+          </div>
+
+          <!-- Total estimado -->
+          <div id="totalBox" class="alert alert-success text-center fw-bold fs-5 d-none mb-4">
+            Total estimado: <span id="txtTotal">S/ 0.00</span>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning flex-fill text-dark fw-semibold">
+              <i class="bi bi-save me-1"></i>Registrar
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary flex-fill">Cancelar</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  const sel  = document.getElementById('selProducto');
+  const cant = document.getElementById('inpCantidad');
+  let   precioActual = 0;
+
+  // Al cambiar producto → consultar precio y stock vía AJAX
+  sel.addEventListener('change', async () => {
+    const id = sel.value;
+    if (!id) { ocultar(); return; }
+
+    const res  = await fetch(`/Ventas/Precio?id=${id}`);
+    if (!res.ok) { ocultar(); return; }
+
+    const data = await res.json();
+    precioActual = data.precio;
+
+    document.getElementById('txtPrecio').textContent = 'S/ ' + data.precio.toFixed(2);
+    document.getElementById('txtStock').textContent  = data.stock;
+    document.getElementById('infoProducto').classList.remove('d-none');
+    calcular();
+  });
+
+  // Al cambiar cantidad → recalcular total
+  cant.addEventListener('input', calcular);
+
+  function calcular() {
+    const total = (parseInt(cant.value) || 0) * precioActual;
+    document.getElementById('txtTotal').textContent = 'S/ ' + total.toFixed(2);
+    document.getElementById('totalBox').classList.remove('d-none');
+  }
+
+  function ocultar() {
+    document.getElementById('infoProducto').classList.add('d-none');
+    document.getElementById('totalBox').classList.add('d-none');
+    precioActual = 0;
+  }
+</script>
+}

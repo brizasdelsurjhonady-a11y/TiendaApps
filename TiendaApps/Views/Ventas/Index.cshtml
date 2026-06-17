@@ -1,0 +1,76 @@
+@model List<Venta>
+@{ ViewData["Title"] = "Ventas"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2 text-warning"></i>Ventas</h4>
+  <a asp-action="Crear" class="btn btn-warning text-dark">
+    <i class="bi bi-cart-plus me-1"></i>Registrar venta
+  </a>
+</div>
+
+<!-- Resumen -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      <div class="text-muted small">Total ventas</div>
+      <div class="fs-2 fw-bold text-success">@ViewBag.TotalVentas</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3">
+      <div class="text-muted small">Monto total</div>
+      <div class="fs-4 fw-bold text-primary">S/ @string.Format("{0:N2}", ViewBag.MontoTotal)</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th style="width:55px">#</th>
+          <th>Producto</th>
+          <th>Cliente</th>
+          <th>Cant.</th>
+          <th>Precio unit.</th>
+          <th>Total</th>
+          <th>Fecha</th>
+          <th style="width:80px" class="text-end">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var v in Model)
+        {
+          <tr>
+            <td class="text-muted small">@v.Id</td>
+            <td class="fw-semibold">@v.ProductoNombre</td>
+            <td>@v.Cliente</td>
+            <td>@v.Cantidad</td>
+            <td>S/ @v.PrecioUnitario.ToString("N2")</td>
+            <td class="fw-bold text-success">S/ @v.Total.ToString("N2")</td>
+            <td class="small text-muted">@v.FechaVenta.ToString("dd/MM/yyyy HH:mm")</td>
+            <td class="text-end">
+              <form asp-action="Eliminar" asp-route-id="@v.Id" method="post" class="d-inline"
+                    onsubmit="return confirm('¿Eliminar esta venta?')">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-sm btn-outline-danger" title="Eliminar">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        }
+        @if (!Model.Any())
+        {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              No hay ventas registradas aún.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
